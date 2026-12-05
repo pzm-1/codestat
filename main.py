@@ -1,5 +1,6 @@
 import sys
 import datetime
+import sqlite3
 from bot import send_message
 from database import init_db, add_assignment, list_assignments
 def show_help():
@@ -25,14 +26,19 @@ def main():
         else:
             print("错误,格式不对.应为 python main.py add '作业名' '日期'")
     elif command == "list":
-        tasks = list_assignments()
-        if not tasks:
-            print("当前无作业")
-        else:
-            print("/n---作业清单---")
+        try:
+            tasks = list_assignments()
+            if not tasks:
+                print("当前无作业")
+            else:
+                print("\n---作业清单---")
             for task, date in tasks:
                 print(f"{date} | {task}")
             print("--------------------\n")
+        except sqlite3.OperationalError:
+            print("检测到数据库或表不存在,正在为您自动初始化...")
+            init_db()
+            print("初始化完成,请重新输入命令")
     elif command == "remind":
         today = datetime.datetime.now().strftime("%Y-%m-%d")
         tasks = list_assignments()

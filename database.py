@@ -31,9 +31,3 @@ def list_assignments():
     results = cursor.fetchall()
     conn.close()
     return results
-if __name__ == "__main__":
-    init_db()
-    add_assignment("高数", "2026-12-03")
-    print("\n---作业---")
-    for task, date in list_assignments():
-        print(f"{task} | 截止: {date}")
