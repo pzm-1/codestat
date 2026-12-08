@@ -31,24 +31,44 @@ def init_db():
     conn.close()
     print(" 数据库及双表初始化成功！")
 
-def add_assignment(title, due_date):
+def add_assignment(course_id, title, due_date):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     
-    
     cursor.execute(
-        "INSERT INTO assignments (title, due_date, created_at) VALUES (?, ?, ?)",
-        (title, due_date, now)
+        "INSERT INTO assignments (course_id, title, due_date, created_at) VALUES (?, ?, ?, ?)",
+        (course_id, title, due_date, now)
     )
     conn.commit()
     conn.close()
-    print(f"成功添加作业：{title}，截止日期：{due_date}")
+    print(f"成功添加作业：{title}（课程ID: {course_id}）")
 
 def list_assignments():
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute("SELECT title, due_date FROM assignments ORDER BY due_date ASC")
+    cursor.execute("""
+        SELECT courses.name, assignments.title, assignments.due_date 
+        FROM assignments
+        LEFT JOIN courses ON assignments.course_id = courses.id
+        ORDER BY assignments.due_date ASC
+    """)
     results = cursor.fetchall()
     conn.close()
     return results
+
+def add_course(course_name):
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO courses (name) VALUES (?)", (course_name,))
+    conn.commit()
+    conn.close()
+    print(f"成功添加课程：{course_name}")
+
+def list_courses():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, name FROM courses")
+    results = cursor.fetchall()
+    conn.close()
+    return results   
