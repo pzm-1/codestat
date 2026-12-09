@@ -48,7 +48,7 @@ def list_assignments():
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT courses.name, assignments.title, assignments.due_date 
+        SELECT assignments.id, courses.name, assignments.title, assignments.due_date, assignments.done 
         FROM assignments
         LEFT JOIN courses ON assignments.course_id = courses.id
         ORDER BY assignments.due_date ASC
@@ -72,3 +72,29 @@ def list_courses():
     results = cursor.fetchall()
     conn.close()
     return results   
+
+def mark_done(assignment_id):
+    """将指定 ID 的作业标记为已完成 (done = 1)"""
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("UPDATE assignments SET done = 1 WHERE id = ?", (assignment_id,))
+    conn.commit()
+    conn.close()
+    
+    if cursor.rowcount > 0:
+        print(f" 作业 {assignment_id} 已标记为完成")
+    else:
+        print(f" 失败：找不到 ID 为 {assignment_id} 的作业")
+
+def delete_assignment(assignment_id):
+    """根据 ID 删除指定的作业"""
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM assignments WHERE id = ?", (assignment_id,))
+    conn.commit()
+    conn.close()
+    
+    if cursor.rowcount > 0:
+        print(f" 作业 {assignment_id} 已被删除")
+    else:
+        print(f" 失败：找不到 ID 为 {assignment_id} 的作业")
