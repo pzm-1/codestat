@@ -75,7 +75,7 @@ def main():
             msg = " 今天有以下作业要交：\n"
             for t in today_tasks:
                 msg += f"- [{t[1]}] {t[2]}\n"
-            msg += "快去写"
+            msg += "别忘了"
             send_message(msg)
             print(" 飞书提醒已发送！")
         else:
