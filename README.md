@@ -1,45 +1,60 @@
-#  智能作业提醒助手 (Homework Bot)
+# CodeStat · Python 代码统计工具
 
-这是一个基于 Python 开发的命令行（CLI）待办事项管理工具。系统采用 SQLite 数据库进行数据持久化，支持课程与作业的关联存储，并可通过飞书 Webhook 自动推送当天的作业提醒，防止遗忘。
+一个命令行工具：扫描指定目录下的 Python 文件，统计有效代码行数，输出明细报告。
 
-##  核心功能
-- **双表关联设计**：底层使用 `courses`（课程表）与 `assignments`（作业表），通过外键连接，数据结构清晰。
-- **自动初始化**：无论把项目放在哪个目录下运行，都会自动定位并创建数据库，绝不报错。
-- **便捷录入与查看**：通过终端命令即可一键添加作业，并按截止日期升序展示清单。
-- **飞书消息推送**：自动筛选当日到期的作业，通过第三方 API 推送到飞书群聊。
-- **环境隔离**：使用 `.env` 文件保护敏感的 Webhook 密钥，确保代码开源安全。
+## 功能
 
-##  技术栈
-- **语言**：Python 3.x
-- **数据库**：SQLite3 (`sqlite3` 模块)
-- **网络请求**：Requests (`requests` 模块)
-- **时间处理**：Datetime (`datetime` 模块)
-- **路径处理**：Pathlib (`pathlib` 模块)
+- 递归遍历目录，自动跳过 `venv/`、`__pycache__/`、`.git/`
+- 逐文件统计**有效代码行**（忽略空行）
+- 输出报告：每个文件的行数 + 总计
 
-##  项目结构
-```text
-homework_bot/
-├── main.py          # 命令行入口与业务调度
-├── database.py      # 数据库建表（双表关联）、增查改删
-├── bot.py           # 飞书机器人消息推送模块
-├── .env             # 敏感密钥配置（不上传 GitHub）
-├── requirements.txt # 依赖清单
-└── README.md        # 项目说明文档
 ## 快速开始
-1.安装依赖
-请确保你已安装python 3.在终端中运行以下命令安装所需依赖:
-pip install -r requirements.txt
-(如果没有requirements.txt,可以直接运行pip install requests)
-2.初始化数据库
-首次使用,需要初始化数据库
-python main.py init
-3.添加与查看作业
-python main.py add "作业名" "YYYY-MM-DD"
-python main.py list
-4.飞书机器人配置与提醒
-1.在飞书群聊中,添加自定义机器人,获取Webhook地址
-2.在项目根目录下新建一个.env文件,并填入你的飞书机器人Webhook地址:
-FEISHU_WEBHOOK_URL=你的真实飞书Webhook地址
-3.运行提醒命令
-python main.py remind
 
+```bash
+pip install -r requirements.txt
+
+python codestat_main.py              # 统计当前目录
+python codestat_main.py D:\projects  # 统计指定目录
+```
+
+## 输出示例
+
+```text
+========================================
+代码统计报告 (CodeStat)
+========================================
+ 📄 ./codestat_main.py: 17 行
+ 📄 ./analyzer.py: 24 行
+ 📄 ./scanner.py: 14 行
+----------------------------------------
+一共扫描了 6 个文件, 总共有 312 行有效代码
+========================================
+```
+
+## 项目结构
+
+```text
+codestat/
+├── codestat_main.py   # 命令行入口
+├── scanner.py         # 目录遍历，收集 .py 文件
+├── analyzer.py        # CodeAnalyzer：累计文件数、行数与明细
+├── reporter.py        # 报表格式化输出
+├── utils.py           # 单文件行数统计
+└── tests/             # pytest 单元测试
+```
+
+## 运行测试
+
+```bash
+pytest
+```
+
+## 待改进
+
+- **`scanner.find_python_files()` 有缩进错误**：`return py_files` 写在了 `for` 循环内部，导致只扫描顶层目录就返回，子目录不会被统计。修复方式是把它移到循环外、函数末尾。
+- `utils.count_lines()` 与 `CodeAnalyzer.analyze_file()` 统计逻辑重复，可考虑合并。
+- 目前只统计"总行数"，尚未区分代码行、注释行与空行。
+
+## 依赖
+
+运行只需 Python 标准库；测试依赖 `pytest`。

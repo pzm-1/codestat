@@ -7,7 +7,7 @@ def print_report(analyzer):
     for record in analyzer.file_records:
         filename = record["file"]
         lines = record["lines"]
-        print(f" 📄 {filename}: {lines} 行")
+        print(f" - {filename}: {lines} 行")
         
     print("-" * 40)
     print(analyzer.get_summary())
