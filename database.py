@@ -33,16 +33,24 @@ def init_db():
 
 def add_assignment(course_id, title, due_date):
     conn = sqlite3.connect(DB_PATH)
+    # 这句代码强制打开 SQLite 的外键检查保安！
+    conn.execute("PRAGMA foreign_keys = ON;") 
+    
     cursor = conn.cursor()
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     
-    cursor.execute(
-        "INSERT INTO assignments (course_id, title, due_date, created_at) VALUES (?, ?, ?, ?)",
-        (course_id, title, due_date, now)
-    )
-    conn.commit()
-    conn.close()
-    print(f"成功添加作业：{title}（课程ID: {course_id}）")
+    try:
+        cursor.execute(
+            "INSERT INTO assignments (course_id, title, due_date, created_at) VALUES (?, ?, ?, ?)",
+            (course_id, title, due_date, now)
+        )
+        conn.commit()
+        print(f" 成功添加作业：{title}，截止日期：{due_date}")
+    except sqlite3.IntegrityError:
+        # 如果保安查出来课程 ID 不存在，就会跳到这里，温柔拦截
+        print(f" 错误：课程 ID {course_id} 不存在！请先添加该课程。")
+    finally:
+        conn.close()
 
 def list_assignments():
     conn = sqlite3.connect(DB_PATH)
